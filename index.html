@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Работа менеджером в MAX — Практикум и база чатов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050506;
+      --bg-elevated: #0b0c0f;
+      --bg-card: rgba(16, 17, 21, 0.72);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --text-primary: #f5f6f8;
+      --text-secondary: #9ca3af;
+      --text-muted: #646a76;
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.11);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.11);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.11);
+      --blue: #93c5fd;
+      --blue-dim: rgba(147, 197, 253, 0.1);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      background: transparent;
+      min-height: 100vh;
+      overflow-x: clip;
+      max-width: 100%;
+      line-height: 1.62;
+      position: relative;
+    }
+
+    header, main, footer, section, .card,
+    .split-grid > *, .grid-2 > *, .cards-3 > *, .step-item > * {
+      min-width: 0;
+    }
+
+    /* Living Moving Grey-Black Gradient Background */
+    .bg-living {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(125deg, #030304 0%, #171920 26%, #2c303a 50%, #090a0d 74%, #20232b 100%);
+      background-size: 320% 320%;
+      animation: gradientFlow 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 15%; }
+      50% { background-position: 100% 85%; }
+      100% { background-position: 15% 100%; }
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .bg-orb-1 {
+      width: 65vw; height: 65vw; max-width: 900px; max-height: 900px;
+      top: -18%; left: -12%;
+      background: radial-gradient(circle, rgba(210, 216, 228, 0.24) 0%, rgba(90, 96, 112, 0.14) 45%, transparent 72%);
+      animation: orbDrift1 16s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-2 {
+      width: 60vw; height: 60vw; max-width: 820px; max-height: 820px;
+      bottom: -20%; right: -10%;
+      background: radial-gradient(circle, rgba(185, 192, 206, 0.22) 0%, rgba(70, 75, 88, 0.12) 48%, transparent 72%);
+      animation: orbDrift2 19s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-3 {
+      width: 48vw; height: 48vw; max-width: 680px; max-height: 680px;
+      top: 28%; left: 28%;
+      background: radial-gradient(circle, rgba(235, 240, 248, 0.14) 0%, rgba(110, 116, 130, 0.08) 45%, transparent 70%);
+      animation: orbDrift3 13s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbDrift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(22vw, 14vh) scale(1.14); }
+      100% { transform: translate(10vw, 28vh) scale(0.95); }
+    }
+    @keyframes orbDrift2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      50% { transform: translate(-22vw, -16vh) scale(0.92); }
+      100% { transform: translate(-8vw, -26vh) scale(1.12); }
+    }
+    @keyframes orbDrift3 {
+      0% { transform: translate(-14vw, -8vh) scale(0.9); }
+      100% { transform: translate(16vw, 12vh) scale(1.18); }
+    }
+
+    header, main, footer { position: relative; z-index: 1; }
+
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, #525763, #d1d5db, #ffffff);
+      z-index: 1000; transition: width 0.08s linear;
+    }
+
+    /* Navigation */
+    .nav-wrap {
+      position: sticky; top: 16px; z-index: 100;
+      display: flex; justify-content: center; padding: 0 20px; pointer-events: none;
+    }
+
+    .nav {
+      pointer-events: auto; display: flex; align-items: center; gap: 4px;
+      padding: 6px 8px; background: rgba(11, 12, 15, 0.8);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 999px;
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6);
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav-brand {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 14px 6px 10px; font-size: 12.5px; font-weight: 600;
+      color: var(--text-primary); text-decoration: none; white-space: nowrap;
+      border-right: 1px solid var(--border); margin-right: 4px;
+    }
+
+    .brand-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+      animation: pulseDot 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .nav a.nav-link {
+      font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+      text-decoration: none; padding: 7px 14px; border-radius: 999px;
+      white-space: nowrap; transition: color 0.2s ease, background 0.2s ease;
+    }
+    .nav a.nav-link:hover, .nav a.nav-link.active {
+      color: var(--text-primary); background: rgba(255, 255, 255, 0.09);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Centered Chapter Banners */
+    .chapter-banner { padding: 92px 0 54px; text-align: center; position: relative; }
+    .chapter-banner.first-chapter { padding-top: 84px; padding-bottom: 66px; }
+    .chapter-divider {
+      height: 1px; width: 100%; margin-bottom: 68px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
+    }
+
+    .chapter-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 15px 6px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.035);
+      font-size: 12.5px; color: var(--text-secondary); margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .chapter-badge span.pill {
+      background: rgba(255, 255, 255, 0.12); color: var(--text-primary);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 2px 10px; border-radius: 999px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    .chapter-title {
+      font-size: clamp(2.2rem, 5.2vw, 4.1rem); font-weight: 600;
+      letter-spacing: -0.04em; line-height: 1.07; max-width: 880px; margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 18%, #8f96a6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .chapter-sub {
+      font-size: clamp(0.98rem, 1.7vw, 1.14rem); color: var(--text-secondary);
+      max-width: 670px; margin: 0 auto 30px;
+    }
+
+    .hero-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.25s var(--ease-out), background 0.25s ease, border-color 0.25s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: #f4f5f8; color: #050506;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 8px 30px rgba(255, 255, 255, 0.1);
+    }
+    .btn-primary:hover { background: #ffffff; transform: translateY(-2px); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.035); color: var(--text-primary); border-color: var(--border); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--border-hover); transform: translateY(-2px); }
+
+    .chapter-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .toc-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+      border-radius: 999px; font-size: 12.5px; color: var(--text-secondary);
+      text-decoration: none; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      transition: all 0.22s ease;
+    }
+    .toc-chip span.num { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .toc-chip:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255, 255, 255, 0.07); }
+
+    .hero-metrics {
+      margin-top: 42px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .metric-cell { background: rgba(11, 12, 15, 0.84); padding: 20px; text-align: left; }
+    .metric-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
+    .metric-val { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+    .metric-note { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Subsections */
+    section.subsec { padding: 56px 0; position: relative; }
+    .section-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; max-width: 780px; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #c4c9d4;
+    }
+    .section-tag::before { content: ""; width: 18px; height: 1px; background: #8a91a0; }
+    .section-head h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.16; }
+    .section-head p { font-size: 15.5px; color: var(--text-secondary); line-height: 1.66; }
+
+    /* Cards & Grids */
+    .card {
+      position: relative; background: var(--bg-card); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px; overflow: hidden;
+      transition: border-color 0.3s ease; --mouse-x: 50%; --mouse-y: 50%;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(480px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.06), transparent 60%);
+      opacity: 0; transition: opacity 0.35s ease; pointer-events: none;
+    }
+    .card:hover { border-color: var(--border-hover); }
+    .card:hover::before { opacity: 1; }
+
+    .split-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: stretch; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .pay-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pay-card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-top: 10px; margin-bottom: 8px; }
+    .pay-card p { font-size: 13.8px; color: var(--text-secondary); line-height: 1.6; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+      font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      color: var(--text-secondary); background: rgba(255, 255, 255, 0.035); white-space: nowrap;
+    }
+    .badge.green { color: var(--green); border-color: rgba(52, 211, 153, 0.28); background: var(--green-dim); }
+    .badge.blue { color: var(--blue); border-color: rgba(147, 197, 253, 0.28); background: var(--blue-dim); }
+    .badge.amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.28); background: var(--amber-dim); }
+    .badge.mono-bright { color: #ffffff; border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); }
+
+    .step-list { display: flex; flex-direction: column; gap: 12px; }
+    .step-item {
+      display: grid; grid-template-columns: 40px 1fr; gap: 14px;
+      padding: 16px 18px; border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.024); border: 1px solid var(--border);
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s var(--ease-out);
+    }
+    .step-item:hover { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.16); transform: translateX(3px); }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+    }
+    .step-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+    .step-desc { font-size: 13.8px; color: var(--text-secondary); line-height: 1.58; }
+
+    .note-banner {
+      margin-top: 16px; padding: 15px 18px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.045);
+      font-size: 13.8px; color: #e2e6ee; display: flex; align-items: flex-start; gap: 12px;
+    }
+
+    .mini-visual {
+      padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.07); font-family: var(--font-mono);
+      font-size: 12px; color: var(--text-primary);
+    }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .topic-pill {
+      padding: 8px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12); font-size: 13.5px; font-weight: 500;
+      color: var(--text-primary); transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .topic-pill:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
+
+    .tool-link {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+      font-size: 12px; color: #ffffff; text-decoration: none; padding: 6px 12px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18); transition: background 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .tool-link:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+
+    /* Mockups & Mini-Cartoons */
+    .cartoon-stage {
+      margin-top: 18px; border-radius: 16px; background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.09); padding: 16px 18px; position: relative; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .stage-live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+    .stage-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulseDot 1.6s infinite; }
+
+    /* Sync Bridge Cartoon (TG == MAX) */
+    .bridge-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    }
+    .bridge-box {
+      padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08); text-align: center;
+    }
+    .bridge-box.max-glow { animation: maxPulse 4.5s infinite; }
+    .bridge-mid {
+      padding: 8px 14px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px;
+      background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: var(--green);
+      text-align: center;
+    }
+    @keyframes maxPulse {
+      0%, 100% { border-color: rgba(255,255,255,0.12); box-shadow: none; }
+      50% { border-color: rgba(147,197,253,0.55); box-shadow: 0 0 24px rgba(147,197,253,0.14); }
+    }
+
+    /* MaxStars Channel Mockup */
+    .ms-mock {
+      background: #0d0f14; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 16px;
+    }
+    .ms-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .ms-kpi { padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+    .ms-kpi .k { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .ms-kpi .v { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: #fff; margin-top: 3px; }
+    .ms-link-hl {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(52, 211, 153, 0.09); border: 1px dashed rgba(52, 211, 153, 0.45);
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--green);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Who Advertised Mockup */
+    .adv-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06); font-size: 13px; margin-bottom: 8px;
+    }
+    .adv-row:last-child { margin-bottom: 0; }
+    .adv-row.ping { animation: advPing 4.8s infinite; }
+    @keyframes advPing {
+      0%, 25% { border-color: rgba(255,255,255,0.06); }
+      45%, 75% { border-color: rgba(52,211,153,0.5); background: rgba(52,211,153,0.07); }
+      100% { border-color: rgba(255,255,255,0.06); }
+    }
+
+    /* Extra Mini-Cartoons for MAX Manager */
+    .chat-sim { display: flex; flex-direction: column; gap: 8px; }
+    .chat-msg {
+      max-width: 85%; padding: 9px 13px; border-radius: 13px;
+      font-size: 12.5px; line-height: 1.45; opacity: 0;
+    }
+    .chat-msg.out { align-self: flex-end; background: rgba(147,197,253,0.12); border: 1px solid rgba(147,197,253,0.3); color: #dbeafe; }
+    .chat-msg.in { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #e5e7eb; }
+    .chat-msg.win { align-self: flex-end; background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.42); color: var(--green); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+    .chat-msg.m1 { animation: mChat1 6s infinite; }
+    .chat-msg.m2 { animation: mChat2 6s infinite; }
+    .chat-msg.m3 { animation: mChat3 6s infinite; }
+    @keyframes mChat1 { 0%,5%{opacity:0;transform:translateY(6px)} 14%,90%{opacity:1;transform:translateY(0)} 100%{opacity:0} }
+    @keyframes mChat2 { 0%,30%{opacity:0;transform:translateY(6px)} 40%,90%{opacity:1;transform:translateY(0)} 100%{opacity:0} }
+    @keyframes mChat3 { 0%,60%{opacity:0;transform:scale(0.92)} 70%,90%{opacity:1;transform:scale(1)} 100%{opacity:0} }
+
+    .pay-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; }
+    .pf-node { padding: 12px 10px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); text-align: center; font-size: 12px; }
+    .pf-node.win-node { animation: pfWin 5s infinite; }
+    .pf-wire { width: 40px; height: 2px; background: rgba(255,255,255,0.12); position: relative; overflow: hidden; border-radius: 99px; }
+    .pf-wire::after { content: ""; position: absolute; top: 0; left: -45%; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, #34d399, transparent); animation: pfPulse 2.2s linear infinite; }
+    @keyframes pfPulse { 0%{left:-45%} 100%{left:115%} }
+    @keyframes pfWin { 0%,45%{border-color:rgba(255,255,255,0.1);box-shadow:none} 60%,88%{border-color:rgba(52,211,153,0.6);background:rgba(52,211,153,0.1);box-shadow:0 0 20px rgba(52,211,153,0.16)} 100%{border-color:rgba(255,255,255,0.1)} }
+
+    .bot-scan-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 10px 0 12px; }
+    .bot-scan-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #93c5fd, #34d399); border-radius: 99px; animation: botScan 4.8s infinite; }
+    .bot-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bot-chip { padding: 8px; border-radius: 10px; text-align: center; font-family: var(--font-mono); font-size: 11px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); opacity: 0.25; }
+    .bot-chip.c1 { animation: bChip1 4.8s infinite; }
+    .bot-chip.c2 { animation: bChip2 4.8s infinite; }
+    .bot-chip.c3 { animation: bChip3 4.8s infinite; }
+    @keyframes botScan { 0%,8%{width:0%} 42%,88%{width:100%} 100%{width:0%} }
+    @keyframes bChip1 { 0%,38%{opacity:0.25;transform:translateY(4px)} 48%,88%{opacity:1;transform:translateY(0);border-color:rgba(147,197,253,0.45)} 100%{opacity:0.25} }
+    @keyframes bChip2 { 0%,48%{opacity:0.25;transform:translateY(4px)} 58%,88%{opacity:1;transform:translateY(0);border-color:rgba(52,211,153,0.45)} 100%{opacity:0.25} }
+    @keyframes bChip3 { 0%,58%{opacity:0.25;transform:translateY(4px)} 68%,88%{opacity:1;transform:translateY(0);border-color:rgba(52,211,153,0.6);color:var(--green)} 100%{opacity:0.25} }
+
+    @media (max-width: 640px) {
+      .pay-flow { grid-template-columns: 1fr; gap: 6px; }
+      .pf-wire { width: 2px; height: 18px; margin: 0 auto; }
+      .bot-chips { grid-template-columns: 1fr; }
+      .chat-msg { max-width: 95%; font-size: 12px; }
+    }
+
+    /* Chat Directory Chips */
+    .dir-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chat-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .chat-chip:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.26); transform: translateY(-1px); }
+
+    footer { padding: 56px 0 64px; border-top: 1px solid var(--border); margin-top: 48px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-muted); }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.08s; }
+    .delay-2 { transition-delay: 0.16s; }
+
+    .m-carousel-bar { display: none; }
+
+    @media (max-width: 960px) {
+      .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+      .split-grid, .grid-2, .cards-3, .bridge-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav-wrap { top: 10px; padding: 0 12px; }
+      .nav { padding: 5px 6px; gap: 2px; width: 100%; justify-content: flex-start; }
+      .nav-brand { display: none; }
+      .nav a.nav-link { font-size: 11.5px; padding: 6px 11px; }
+
+      .chapter-banner { padding: 44px 0 28px; }
+      .chapter-banner.first-chapter { padding-top: 38px; padding-bottom: 34px; }
+      .chapter-divider { margin-bottom: 40px; }
+      .chapter-title { font-size: clamp(1.85rem, 8.2vw, 2.35rem); line-height: 1.1; margin-bottom: 14px; }
+      .chapter-sub { font-size: 14px; line-height: 1.55; margin-bottom: 22px; }
+
+      .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+      .hero-actions .btn-primary { grid-column: 1 / -1; justify-content: center; }
+      .hero-actions .btn { padding: 11px 12px; font-size: 12.5px; justify-content: center; text-align: center; }
+
+      .chapter-toc {
+        flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+        scrollbar-width: none; padding: 2px 16px 6px; margin: 0 -16px;
+      }
+      .chapter-toc::-webkit-scrollbar { display: none; }
+      .toc-chip { flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
+
+      .hero-metrics { margin-top: 24px; grid-template-columns: repeat(2, 1fr); border-radius: 16px; }
+      .metric-cell { padding: 14px 13px; }
+      .metric-val { font-size: 15.5px; }
+      .metric-note { font-size: 11.5px; }
+
+      section.subsec { padding: 34px 0; }
+      .section-head h2 { font-size: 1.48rem; }
+      .card { padding: 18px 16px; border-radius: 18px; }
+      .step-item { grid-template-columns: 34px 1fr; gap: 12px; padding: 14px; }
+      .step-num { width: 34px; height: 34px; font-size: 11.5px; }
+
+      /* Mobile full-width slider with aligned arrows */
+      .m-carousel-shell { position: relative; width: 100%; }
+      .cards-3 {
+        display: grid; grid-template-columns: none; grid-auto-flow: column;
+        grid-auto-columns: 100%; gap: 12px; overflow-x: auto;
+        scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+      }
+      .cards-3::-webkit-scrollbar { display: none; }
+      .cards-3 > * { scroll-snap-align: start; scroll-snap-stop: always; width: 100%; }
+
+      .m-carousel-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 2px; }
+      .m-carousel-meta { display: flex; align-items: center; gap: 10px; }
+      .m-carousel-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary); min-width: 42px; }
+      .m-carousel-dots { display: flex; align-items: center; gap: 5px; }
+      .m-carousel-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); transition: all 0.25s; }
+      .m-carousel-dot.active { width: 18px; background: #fff; }
+      .m-carousel-arrows { display: flex; align-items: center; gap: 8px; }
+      .m-arrow-btn {
+        width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.06); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .m-arrow-btn.next { background: #f4f5f8; color: #050506; border-color: #f4f5f8; }
+      .m-arrow-btn:disabled { opacity: 0.28; cursor: default; }
+
+      footer { padding: 36px 0 44px; margin-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="bg-living"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- Floating Navigation -->
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Навигация по главам">
+      <a href="#chapter-1" class="nav-brand">
+        <span class="brand-dot"></span>
+        <span>MAX Практикум</span>
+      </a>
+      <a href="#chapter-1" class="nav-link active">Глава 01 · Рынок MAX</a>
+      <a href="#chapter-2" class="nav-link">Глава 02 · Трудоустройство</a>
+      <a href="#chapter-3" class="nav-link">Глава 03 · Первые продажи</a>
+      <a href="#chapter-4" class="nav-link">Глава 04 · Сервисы и чаты</a>
+    </nav>
+  </div>
+
+  <!-- ============================================================
+       ГЛАВА 01 · РАБОТА МЕНЕДЖЕРОМ В MAX
+       ============================================================ -->
+  <header class="chapter-banner first-chapter container" id="chapter-1">
+    <div class="chapter-badge reveal visible">
+      <span class="pill">ГЛАВА 01</span>
+      <span>MAX Практикум · Фундамент</span>
+    </div>
+
+    <h1 class="chapter-title reveal visible delay-1">Работа менеджером<br />в MAX</h1>
+
+    <p class="chapter-sub reveal visible delay-2">
+      Краткий и чёткий мануал, чтобы создать правильный фундамент по работе в MAX. Принципы работы и продаж менеджера в MAX и Telegram очень схожи — различия лишь в площадках и инструментах.
+    </p>
+
+    <div class="hero-actions reveal visible delay-2">
+      <a href="#p-1-1" class="btn btn-primary">
+        <span>Начать изучение</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+      <a href="#chapter-2" class="btn btn-ghost">Как устроиться в каналы</a>
+      <a href="#chapter-4" class="btn btn-ghost">Сервисы и чаты MAX</a>
+    </div>
+
+    <div class="chapter-toc reveal visible delay-2">
+      <a href="#p-1-1" class="toc-chip"><span class="num">1.1</span> Рынок и востребованность</a>
+      <a href="#p-1-2" class="toc-chip"><span class="num">1.2</span> Выбор тематики</a>
+      <a href="#p-1-3" class="toc-chip"><span class="num">1.3</span> Выбор канала для старта</a>
+    </div>
+
+    <div class="hero-metrics reveal visible delay-2">
+      <div class="metric-cell">
+        <div class="metric-label">01 / Механика</div>
+        <div class="metric-val">Как в Telegram</div>
+        <div class="metric-note">Те же скрипты и % с продаж</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">02 / Аудитория</div>
+        <div class="metric-val">Взрослее ЦА</div>
+        <div class="metric-note">Более осознанные подписчики</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">03 / Порог входа</div>
+        <div class="metric-val">Мало профи</div>
+        <div class="metric-note">Ниже конкуренция на новом рынке</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">04 / Аналитика</div>
+        <div class="metric-val">MaxStars &amp; боты</div>
+        <div class="metric-note">Поиск каналов и рекламодателей</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1.1 Рынок в MAX -->
+    <section class="subsec" id="p-1-1">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 1.1 · Устройство площадки</span>
+        <h2>Как устроен рынок в MAX и почему менеджер востребован?</h2>
+        <p>
+          В новом мессенджере MAX рынок <strong>идентичен рынку Telegram</strong>: владельцы ведут каналы и зарабатывают на размещении рекламы других каналов, бизнесов или товаров. Но физически вести контент и искать рекламодателей одновременно не успевают — поэтому берут менеджера за процент с продаж.
+        </p>
+      </div>
+
+      <div class="cards-3">
+        <div class="card pay-card reveal">
+          <div>
+            <span class="badge mono-bright" style="margin-bottom: 10px;">Причина 01</span>
+            <h3>Владельцу не хватает времени</h3>
+            <p>Владелец канала физически не успевает одновременно создавать контент, следить за каналом и искать покупателей рекламы.</p>
+          </div>
+        </div>
+
+        <div class="card pay-card reveal delay-1">
+          <div>
+            <span class="badge green" style="margin-bottom: 10px;">Причина 02</span>
+            <h3>Ответственность за продажи</h3>
+            <p>Менеджер полностью забирает на себя задачу закрытия рекламных мест и зарабатывает процент с каждой сделки.</p>
+          </div>
+        </div>
+
+        <div class="card pay-card reveal delay-2">
+          <div>
+            <span class="badge blue" style="margin-bottom: 10px;">Причина 03</span>
+            <h3>Очень мало профессионалов</h3>
+            <p>Рынок MAX свежий и быстро растёт — грамотных менеджеров здесь пока сильно не хватает, поэтому войти проще.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini-Cartoon: TG == MAX -->
+      <div class="cartoon-stage reveal">
+        <div class="stage-top">
+          <span>Мини-схема · Сходство Telegram и MAX</span>
+          <span class="stage-live">ОДНА БАЗА</span>
+        </div>
+        <div class="bridge-grid">
+          <div class="bridge-box">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">TELEGRAM</div>
+            <div style="font-size:15px; font-weight:600; margin-top:4px;">TGStat / Telemetr · TG-чаты</div>
+          </div>
+          <div class="bridge-mid">≈ Одни и те же принципы продаж, скрипты и % ≈</div>
+          <div class="bridge-box max-glow">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--blue);">MAX</div>
+            <div style="font-size:15px; font-weight:600; margin-top:4px;">MaxStars / MaxStat · MAX-чаты</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 Тематики -->
+    <section class="subsec" id="p-1-2">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 1.2 · Выбор ниши</span>
+        <h2>Какую тематику выбрать для работы?</h2>
+        <p>
+          На рынке много тематик, при этом <strong>аудитория в MAX более взрослая и осознанная</strong>. Выбирай то, что ближе по душе, но ниже — самые популярные и продаваемые ниши по реальному опыту.
+        </p>
+      </div>
+
+      <div class="card reveal">
+        <div class="metric-label" style="margin-bottom: 4px;">Топ продаваемых тематик в MAX</div>
+        <div class="tag-cloud">
+          <span class="topic-pill">Рыбалка</span>
+          <span class="topic-pill">Дачи</span>
+          <span class="topic-pill">Новости</span>
+          <span class="topic-pill">Психология</span>
+          <span class="topic-pill">Вязание</span>
+          <span class="topic-pill">Открытки</span>
+          <span class="topic-pill">Бизнес</span>
+          <span class="topic-pill">Финансы</span>
+          <span class="topic-pill">Экономика</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.3 Выбор канала для старта -->
+    <section class="subsec" id="p-1-3">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 1.3 · Отбор площадки</span>
+        <h2>Какой канал выбрать для старта?</h2>
+        <p>Три обязательных критерия, чтобы реклама в канале реально продавалась, а не стояла мёртвым грузом.</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">01</div>
+            <div>
+              <div class="step-title">От 2–3 тысяч подписчиков</div>
+              <div class="step-desc">Слишком мелкие каналы сложнее закрывать — бери площадки, где уже есть базовый объём живой аудитории.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">02</div>
+            <div>
+              <div class="step-title">Аудитория пришла именно из MAX</div>
+              <div class="step-desc">Канал должен постоянно закупать рекламу у других каналов внутри MAX, чтобы привлекать свежую аудиторию для роста.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">03</div>
+            <div>
+              <div class="step-title">Регулярные посты и действующие продажи рекламы</div>
+              <div class="step-desc">Канал должен быть живым: посты выходят регулярно, а реклама уже продаётся. Проверить продажи можно на сайте аналитики <strong>MaxStars</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ГЛАВА 02 · КАК НОВИЧКУ УСТРОИТЬСЯ В КАНАЛЫ
+         ============================================================ -->
+    <div class="chapter-banner" id="chapter-2">
+      <div class="chapter-divider"></div>
+      <div class="chapter-badge reveal">
+        <span class="pill">ГЛАВА 02</span>
+        <span>Трудоустройство в каналы MAX</span>
+      </div>
+      <h2 class="chapter-title reveal delay-1">Как новичку<br />устроиться в каналы?</h2>
+      <p class="chapter-sub reveal delay-2">
+        Два проверенных способа найти первые каналы в работу: напрямую через сайты аналитики или через чаты трудоустройства в MAX.
+      </p>
+      <div class="chapter-toc reveal delay-2">
+        <a href="#p-2-1" class="toc-chip"><span class="num">2.1</span> Через сайты аналитики</a>
+        <a href="#p-2-2" class="toc-chip"><span class="num">2.2</span> Через чаты поиска работы</a>
+      </div>
+    </div>
+
+    <!-- 2.1 Способ 1: Аналитика -->
+    <section class="subsec" id="p-2-1">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 2.1 · Способ №1</span>
+        <h2>Поиск владельцев через сервисы аналитики</h2>
+        <p>
+          Заходишь на сайт аналитики (например, <strong>MaxStars</strong>), выбираешь нужную тематику, открываешь подходящий канал и находишь в его шапке ссылку на владельца — клик по ней сразу перекинет тебя в чат с ним в MAX.
+        </p>
+      </div>
+
+      <div class="card reveal">
+        <div class="pay-head" style="margin-bottom: 14px;">
+          <span class="badge blue">Пример карточки на MaxStars</span>
+          <a href="https://maxstars.ru/catalog/" target="_blank" rel="noopener noreferrer" class="tool-link">Открыть MaxStars ↗</a>
+        </div>
+
+        <div class="ms-mock">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:15px;">Вкусняшечка. Рецепты / Десерты</strong>
+              <div style="font-size:12px; color:var(--text-muted);">Открытый · Еда и кулинария</div>
+            </div>
+            <span class="badge green">Растёт (+4 993 / мес)</span>
+          </div>
+
+          <div class="ms-stats">
+            <div class="ms-kpi">
+              <div class="k">ПОДПИСЧИКОВ</div>
+              <div class="v">45 286</div>
+            </div>
+            <div class="ms-kpi">
+              <div class="k">ОХВАТ 24Ч</div>
+              <div class="v">7 800</div>
+            </div>
+            <div class="ms-kpi">
+              <div class="k">ER 24Ч</div>
+              <div class="v" style="color:var(--green);">17.2%</div>
+            </div>
+          </div>
+
+          <div class="ms-link-hl">
+            <span>По всем вопросам / рекламе: ссылка в шапке канала</span>
+            <span>→ Чат с владельцем в MAX</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 Способ 2: Чаты -->
+    <section class="subsec" id="p-2-2">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 2.2 · Способ №2</span>
+        <h2>Написать в чаты по трудоустройству в MAX</h2>
+        <p>
+          Отправь короткое объявление в биржи поиска работы в MAX — владельцы каналов сами напишут тебе в личку. Если их каналы подходят по критериям, договаривайся и приступай к работе.
+        </p>
+      </div>
+
+      <div class="card reveal">
+        <div class="pay-head" style="margin-bottom: 14px;">
+          <span class="badge mono-bright">Пример сообщения в биржу</span>
+          <a href="#p-4-2" class="tool-link">Перейти к биржам ↓</a>
+        </div>
+        <div class="mini-visual" style="font-family: var(--font-sans); font-size: 14px; line-height: 1.65; padding: 16px 18px;">
+          Всех приветствую 👋<br />
+          <strong>ПОЙДУ МЕНЕДЖЕРОМ / ЗАКУПЩИКОМ В ВАШИ КАНАЛЫ</strong><br />
+          По условиям и всем остальным вопросам — в ЛС.
+        </div>
+
+        <!-- Mini-Cartoon 2: Job Chat Response -->
+        <div class="cartoon-stage" aria-label="Анимация отклика в бирже MAX">
+          <div class="stage-top">
+            <span>Мини-мультик · Отклик в бирже MAX</span>
+            <span class="stage-live">LIVE</span>
+          </div>
+          <div class="chat-sim">
+            <div class="chat-msg out m1"><strong>Ты в биржу:</strong> Пойду менеджером в ваши каналы, готов стартовать сегодня 👋</div>
+            <div class="chat-msg in m2"><strong>Владелец канала (15K ПДП):</strong> Привет! Нужен менеджер в канал по финансам, плачу 20% с продаж. Поработаем?</div>
+            <div class="chat-msg win m3">✓ Договорились · Первый канал в работе!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ГЛАВА 03 · ПЕРВЫЕ ПРОДАЖИ И ПРИЁМ ОПЛАТЫ
+         ============================================================ -->
+    <div class="chapter-banner" id="chapter-3">
+      <div class="chapter-divider"></div>
+      <div class="chapter-badge reveal">
+        <span class="pill">ГЛАВА 03</span>
+        <span>Поиск клиентов и расчёты</span>
+      </div>
+      <h2 class="chapter-title reveal delay-1">Как продать первую<br />рекламу в MAX?</h2>
+      <p class="chapter-sub reveal delay-2">
+        Админские чаты, поиск горячих рекламодателей через вкладку «Кого рекламировал» и безопасный приём оплаты.
+      </p>
+      <div class="chapter-toc reveal delay-2">
+        <a href="#p-3-1" class="toc-chip"><span class="num">3.1</span> Где искать рекламодателей</a>
+        <a href="#p-3-2" class="toc-chip"><span class="num">3.2</span> Скрипты и приём оплаты</a>
+      </div>
+    </div>
+
+    <!-- 3.1 Поиск рекламодателей -->
+    <section class="subsec" id="p-3-1">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 3.1 · 2 главных способа</span>
+        <h2>Где искать покупателей рекламы в MAX</h2>
+        <p>Как и в Telegram, быстрее всего закрывать сделки через связку админских чатов и аналитики конкурентов.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card pay-card reveal">
+          <div>
+            <span class="badge green" style="margin-bottom: 12px;">Способ 01 · Быстрый</span>
+            <h3>Админские чаты покупки и продажи</h3>
+            <p>
+              В MAX есть чаты, где менеджеры и владельцы выкладывают объявления о продаже рекламы, и чаты, где админы ищут, у кого купить рекламу. Это главный инструмент для быстрых ежедневных продаж.
+            </p>
+          </div>
+          <div class="mini-visual">Все ссылки на чаты — в Главе 04 ниже</div>
+        </div>
+
+        <div class="card reveal delay-1">
+          <div class="pay-head" style="margin-bottom: 12px;">
+            <span class="badge blue">Способ 02 · Через аналитику</span>
+            <span class="badge">«Кого рекламировал»</span>
+          </div>
+          <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">Поиск по вкладке «Кого рекламировали»</h3>
+          <p style="font-size: 13.8px; color: var(--text-secondary); margin-bottom: 14px;">
+            Выбираешь свою тематику на сайте аналитики → открываешь чужой канал → переходишь в раздел <strong>«Кого рекламировал»</strong> → пишешь владельцам этих каналов с предложением разместиться у тебя.
+          </p>
+
+          <div class="adv-row ping">
+            <span><strong>Та самая Кулинария</strong> · 8 873 пдп</span>
+            <span class="badge green" style="font-size:10px;">Горячий клиент ↗</span>
+          </div>
+          <div class="adv-row">
+            <span><strong>Здоровое тело</strong> · 46 445 пдп</span>
+            <span class="badge" style="font-size:10px;">Покупал рекламу</span>
+          </div>
+          <div class="adv-row">
+            <span><strong>Быстрые Рецепты</strong> · 44 887 пдп</span>
+            <span class="badge" style="font-size:10px;">Покупал рекламу</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.2 Скрипты и оплата -->
+    <section class="subsec" id="p-3-2">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 3.2 · Финансы и общение</span>
+        <h2>Скрипты общения и куда принимать деньги</h2>
+        <p>
+          Скрипты общения, работа с возражениями и доведение клиента до оплаты <strong>полностью универсальны</strong> — они одинаково работают и в Telegram, и в MAX.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card reveal">
+          <span class="badge mono-bright" style="margin-bottom: 12px;">Схема расчёта</span>
+          <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">2 варианта приёма оплаты</h3>
+          <div class="step-list" style="gap: 10px;">
+            <div class="step-item" style="padding: 13px 15px;">
+              <div class="step-num">01</div>
+              <div>
+                <div class="step-title">На реквизиты владельца</div>
+                <div class="step-desc">Рекламодатель платит напрямую владельцу канала, а после закрытой сделки владелец переводит тебе твой %.</div>
+              </div>
+            </div>
+            <div class="step-item" style="padding: 13px 15px;">
+              <div class="step-num">02</div>
+              <div>
+                <div class="step-title">На свои реквизиты</div>
+                <div class="step-desc">Принимаешь оплату к себе, оставляешь свой % и переводишь владельцу его часть.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card pay-card reveal delay-1">
+          <div>
+            <span class="badge green" style="margin-bottom: 12px;">Способы оплаты</span>
+            <h3>Карта или криптовалюта?</h3>
+            <p>
+              Все рекламодатели пользуются двумя способами: <strong>перевод на банковскую карту</strong> или <strong>оплата криптовалютой</strong>. Принципиальной разницы нет — если удобнее принимать только в крипте, принимай на неё; если удобнее на карту — принимай на карту.
+            </p>
+          </div>
+          <div class="mini-visual">Карта РФ / Криптовалюта — выбирай удобный формат</div>
+        </div>
+      </div>
+
+      <!-- Mini-Cartoon 3: Payment Route -->
+      <div class="cartoon-stage reveal" aria-label="Анимация маршрута оплаты">
+        <div class="stage-top">
+          <span>Мини-мультик · Как доходят деньги за рекламу</span>
+          <span class="stage-live">КАРТА / USDT</span>
+        </div>
+        <div class="pay-flow">
+          <div class="pf-node">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">ОПЛАТА</div>
+            <div style="font-weight:600; margin-top:2px;">Рекламодатель</div>
+          </div>
+          <div class="pf-wire"></div>
+          <div class="pf-node">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">КАРТА ИЛИ КРИПТА</div>
+            <div style="font-weight:600; margin-top:2px;">Сделка закрыта</div>
+          </div>
+          <div class="pf-wire"></div>
+          <div class="pf-node win-node">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--green);">ТВОЙ ДОХОД</div>
+            <div style="font-weight:600; margin-top:2px; color:var(--green);">Твой % получен ✓</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ГЛАВА 04 · СЕРВИСЫ АНАЛИТИКИ, БОТЫ И ЧАТЫ MAX
+         ============================================================ -->
+    <div class="chapter-banner" id="chapter-4">
+      <div class="chapter-divider"></div>
+      <div class="chapter-badge reveal">
+        <span class="pill">ГЛАВА 04</span>
+        <span>Рабочий арсенал MAX</span>
+      </div>
+      <h2 class="chapter-title reveal delay-1">Сервисы аналитики,<br />боты и чаты MAX</h2>
+      <p class="chapter-sub reveal delay-2">
+        Все нужные сайты статистики, удобные боты внутри MAX, биржи поиска работы и чаты покупки/продажи рекламы.
+      </p>
+      <div class="chapter-toc reveal delay-2">
+        <a href="#p-4-1" class="toc-chip"><span class="num">4.1</span> Аналитика и боты MAX</a>
+        <a href="#p-4-2" class="toc-chip"><span class="num">4.2</span> Биржи и рекламные чаты</a>
+      </div>
+    </div>
+
+    <!-- 4.1 Сервисы и боты -->
+    <section class="subsec" id="p-4-1">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 4.1 · Инструменты</span>
+        <h2>Сервисы аналитики и боты в MAX</h2>
+        <p>Сайты для глубокого анализа и боты прямо внутри MAX (через ботов работать быстрее и удобнее).</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card reveal">
+          <div class="pay-head" style="margin-bottom: 14px;">
+            <h3 style="font-size: 18px; font-weight: 600; margin: 0;">Сайты аналитики MAX</h3>
+            <span class="badge blue">3 сервиса</span>
+          </div>
+          <div class="step-list" style="gap: 10px;">
+            <a href="https://maxstars.ru/catalog/" target="_blank" rel="noopener noreferrer" class="step-item" style="grid-template-columns: 1fr auto; align-items:center; text-decoration:none; padding: 13px 15px;">
+              <div><div class="step-title" style="margin:0;">MaxStars</div><div class="step-desc" style="font-size:12.5px;">Каталог, продажи рекламы и «кого рекламировал»</div></div>
+              <span class="tool-link">Открыть ↗</span>
+            </a>
+            <a href="https://maxstat.ru/" target="_blank" rel="noopener noreferrer" class="step-item" style="grid-template-columns: 1fr auto; align-items:center; text-decoration:none; padding: 13px 15px;">
+              <div><div class="step-title" style="margin:0;">MaxStat</div><div class="step-desc" style="font-size:12.5px;">Статистика и динамика каналов MAX</div></div>
+              <span class="tool-link">Открыть ↗</span>
+            </a>
+            <a href="https://maxdash.ru/" target="_blank" rel="noopener noreferrer" class="step-item" style="grid-template-columns: 1fr auto; align-items:center; text-decoration:none; padding: 13px 15px;">
+              <div><div class="step-title" style="margin:0;">MAX DASH</div><div class="step-desc" style="font-size:12.5px;">Аналитический дашборд для платформы MAX</div></div>
+              <span class="tool-link">Открыть ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card reveal delay-1">
+          <div class="pay-head" style="margin-bottom: 14px;">
+            <h3 style="font-size: 18px; font-weight: 600; margin: 0;">Боты в самом MAX</h3>
+            <span class="badge green">Удобнее работать</span>
+          </div>
+          <div class="step-list" style="gap: 10px;">
+            <a href="https://max.ru/id773576298352_bot" target="_blank" rel="noopener noreferrer" class="step-item" style="grid-template-columns: 1fr auto; align-items:center; text-decoration:none; padding: 13px 15px;">
+              <div><div class="step-title" style="margin:0;">Бот аналитики MAX #1</div><div class="step-desc" style="font-size:12px; font-family:var(--font-mono);">max.ru/id773576298352_bot</div></div>
+              <span class="tool-link">Открыть ↗</span>
+            </a>
+            <a href="https://max.ru/id7719611763_2_bot" target="_blank" rel="noopener noreferrer" class="step-item" style="grid-template-columns: 1fr auto; align-items:center; text-decoration:none; padding: 13px 15px;">
+              <div><div class="step-title" style="margin:0;">Бот аналитики MAX #2</div><div class="step-desc" style="font-size:12px; font-family:var(--font-mono);">max.ru/id7719611763_2_bot</div></div>
+              <span class="tool-link">Открыть ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini-Cartoon 4: Fast Bot Scan -->
+      <div class="cartoon-stage reveal" aria-label="Анимация проверки канала в боте MAX">
+        <div class="stage-top">
+          <span>Мини-мультик · Проверка канала в боте MAX за 3 сек</span>
+          <span class="stage-live">СКАН</span>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--text-secondary);">
+          Запрос в бота: <span style="color:#fff;">max.ru/channel_finance</span>
+        </div>
+        <div class="bot-scan-bar"><div class="bot-scan-fill"></div></div>
+        <div class="bot-chips">
+          <div class="bot-chip c1">Подписчики: 45.2K</div>
+          <div class="bot-chip c2">ER 24ч: 17.2%</div>
+          <div class="bot-chip c3">Продажи идут ✓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.2 Биржи и чаты MAX -->
+    <section class="subsec" id="p-4-2">
+      <div class="section-head reveal">
+        <span class="section-tag">Подпункт 4.2 · База чатов</span>
+        <h2>Биржи и рекламные чаты MAX</h2>
+        <p>Прямые ссылки для входа в рабочие чаты поиска работы, покупки и продажи рекламы в MAX.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card reveal">
+          <div class="pay-head">
+            <h3 style="font-size:17px; font-weight:600; margin:0;">Биржи / Поиск работы в MAX</h3>
+            <span class="badge blue">2 чата</span>
+          </div>
+          <div class="dir-links">
+            <a class="chat-chip" href="https://max.ru/join/L58rjb25QmHGOCAv2PNyM8d803lxkXQOceI_pUEtfZA" target="_blank" rel="noopener noreferrer">Биржа работы #1 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/IsHrk8hKAiQE_7A1S5ooxJBRvI0bLH3bsPPTGLroEYU" target="_blank" rel="noopener noreferrer">Биржа работы #2 ↗</a>
+          </div>
+        </div>
+
+        <div class="card reveal delay-1">
+          <div class="pay-head">
+            <h3 style="font-size:17px; font-weight:600; margin:0;">Чаты покупки рекламы в MAX</h3>
+            <span class="badge green">3 чата</span>
+          </div>
+          <div class="dir-links">
+            <a class="chat-chip" href="https://max.ru/join/LJWOOn_7tgZkjSrpXwYKwwCj-J_vighcTPObK7fbbRk" target="_blank" rel="noopener noreferrer">Покупка MAX #1 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/uZ9-2e0qO8dHY23xySRooOP8y-U57kEa_T7x_UUfw4A" target="_blank" rel="noopener noreferrer">Покупка MAX #2 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/Ro7Iq0ZIYzMUYupnlc6E8UnReR1gMT4bAQN2J3N6h7k" target="_blank" rel="noopener noreferrer">Покупка MAX #3 ↗</a>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="pay-head">
+            <h3 style="font-size:17px; font-weight:600; margin:0;">Чаты продажи рекламы в MAX</h3>
+            <span class="badge mono-bright">2 чата</span>
+          </div>
+          <div class="dir-links">
+            <a class="chat-chip" href="https://max.ru/join/DgmNWfa-5QSGTJ0QdHLN6eNWkWyMp5yfbBqxV8YtWk4" target="_blank" rel="noopener noreferrer">Продажа MAX #1 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/tGqsS_RguTsUJsxbODrgdLBjPCqNg8-qBpxpvRkqeb4" target="_blank" rel="noopener noreferrer">Продажа MAX #2 ↗</a>
+          </div>
+        </div>
+
+        <div class="card reveal delay-1">
+          <div class="pay-head">
+            <h3 style="font-size:17px; font-weight:600; margin:0;">ЖЦА и МЦА каналы (Покупка / Продажа)</h3>
+            <span class="badge amber">3 чата</span>
+          </div>
+          <div class="dir-links">
+            <a class="chat-chip" href="https://max.ru/join/v-0w2YuVSsylHK4GU-32whvYaGtyLPvUSSe--iB9K8o" target="_blank" rel="noopener noreferrer">ЖЦА чат #1 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/eGxkB3qF-sv6rl1a7UqU3YOYfCxjvRnHsR_f0tZH3-I" target="_blank" rel="noopener noreferrer">ЖЦА чат #2 ↗</a>
+            <a class="chat-chip" href="https://max.ru/join/RbQE9K9ZzVcEfXZreJ-sXent2Q9W-euNlvdANxIZqV8" target="_blank" rel="noopener noreferrer">МЦА чат #1 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="brand-dot" style="width:6px; height:6px;"></span>
+        <span>Обучение · Работа менеджером в MAX (Главы 01–04)</span>
+      </div>
+      <a href="#chapter-1" style="color: var(--text-secondary); text-decoration:none; font-family: var(--font-mono); font-size:12px;">Наверх ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    // Progress bar
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    }, { passive: true });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (!el.classList.contains('visible')) io.observe(el);
+    });
+
+    // Active chapter nav
+    const chapters = ['chapter-1', 'chapter-2', 'chapter-3', 'chapter-4']
+      .map(id => ({ id, el: document.getElementById(id) }));
+    const navLinks = document.querySelectorAll('.nav a.nav-link');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 260;
+      let current = 'chapter-1';
+      for (const ch of chapters) {
+        if (ch.el && ch.el.offsetTop <= y) current = ch.id;
+      }
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    }, { passive: true });
+
+    // Card spotlight
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+      });
+    });
+
+    // Mobile full-width slider with arrows
+    document.querySelectorAll('.cards-3').forEach(track => {
+      const items = Array.from(track.children);
+      if (items.length < 2) return;
+      const shell = document.createElement('div');
+      shell.className = 'm-carousel-shell';
+      track.parentNode.insertBefore(shell, track);
+      shell.appendChild(track);
+
+      const bar = document.createElement('div');
+      bar.className = 'm-carousel-bar';
+      const meta = document.createElement('div');
+      meta.className = 'm-carousel-meta';
+      const count = document.createElement('span');
+      count.className = 'm-carousel-count';
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'm-carousel-dots';
+      const dots = items.map((_, i) => {
+        const d = document.createElement('span');
+        d.className = 'm-carousel-dot' + (i === 0 ? ' active' : '');
+        dotsWrap.appendChild(d);
+        return d;
+      });
+      meta.appendChild(count);
+      meta.appendChild(dotsWrap);
+
+      const arrows = document.createElement('div');
+      arrows.className = 'm-carousel-arrows';
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'm-arrow-btn prev';
+      prevBtn.setAttribute('aria-label', 'Предыдущая карточка');
+      prevBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'm-arrow-btn next';
+      nextBtn.setAttribute('aria-label', 'Следующая карточка');
+      nextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      arrows.appendChild(prevBtn);
+      arrows.appendChild(nextBtn);
+
+      bar.appendChild(meta);
+      bar.appendChild(arrows);
+      shell.appendChild(bar);
+
+      let idx = 0;
+      function syncUI(n) {
+        idx = Math.max(0, Math.min(items.length - 1, n));
+        count.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === items.length - 1;
+      }
+      function goTo(n) {
+        const target = Math.max(0, Math.min(items.length - 1, n));
+        track.scrollTo({ left: target * (track.clientWidth + 12), behavior: 'smooth' });
+        syncUI(target);
+      }
+      prevBtn.addEventListener('click', () => goTo(idx - 1));
+      nextBtn.addEventListener('click', () => goTo(idx + 1));
+      let t = null;
+      track.addEventListener('scroll', () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const w = track.clientWidth + 12;
+          if (w > 0) syncUI(Math.round(track.scrollLeft / w));
+        }, 60);
+      }, { passive: true });
+      syncUI(0);
+    });
+  </script>
+</body>
+</html>
